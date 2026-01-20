@@ -1,13 +1,14 @@
 # Image Sonification Project
 
 This project generates music from images using a two-stage process:
-1.  **Image Captioning:** An Encoder-Decoder model (VGG16 + GRU with Attention) generates a textual description of the image.
+1.  **Image Captioning:** An Encoder-Decoder model (**EfficientNetB0 + Transformer Decoder**) generates a textual description of the image.
 2.  **Music Generation:** A Transformer-based model (`sander-wood/text-to-music`) converts the caption into ABC musical notation.
 
 ## Prerequisites
 
 *   Python 3.12
 *   [uv](https://github.com/astral-sh/uv) (for dependency management)
+*   **GPU Support (Optional but Recommended):** See [GPU_SETUP.md](GPU_SETUP.md) for running on Windows/WSL2 with NVIDIA GPUs.
 
 ## Installation
 
@@ -41,7 +42,12 @@ The image captioning model requires the Flickr8k dataset.
 
 ### Models
 
-*   **Image Captioning:** The model architecture is defined in `src/captioning/model.py`. **Note:** The model requires pre-trained weights to produce meaningful captions. Currently, it is instantiated with random weights for demonstration purposes.
+*   **Image Captioning:** A **Transformer Decoder** model with **EfficientNetB0** for image feature extraction.
+    *   **Architecture:** Decoupled Transformer architecture. Images are processed by EfficientNetB0 to extract features (7x7x1280), which are then projected and fed into a Multi-Head Attention based Transformer Decoder.
+    *   **Training:** Uses a Custom Learning Rate Schedule with Warmup, Masked Sparse Categorical Crossentropy loss, and smart bias initialization.
+    > **Checkpoint Setup:** The model uses TensorFlow Checkpoints.
+    > *   Pre-trained checkpoints should be placed in `project/checkpoints/train_transformer/`.
+    > *   The app automatically loads the latest checkpoint found in that directory.
 *   **Music Generation:** Uses the pre-trained `sander-wood/text-to-music` model from Hugging Face. It will be downloaded automatically.
 
 ## Project Structure
@@ -51,4 +57,5 @@ The image captioning model requires the Flickr8k dataset.
     *   `captioning/`: Image captioning logic (Model, Utils).
     *   `music/`: Music generation logic.
     *   `config.py`: Configuration settings.
+*   `scripts/`: Utility scripts for debugging and data validation.
 *   `pyproject.toml`: Dependency definitions.
